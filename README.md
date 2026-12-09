@@ -1,0 +1,20 @@
+# Bản đồ dân cư và hạ tầng
+
+Mở index.html để xem sáu lớp dữ liệu xuất từ QGIS. Dữ liệu và thư viện bản đồ
+được lưu trong thư mục này nên có thể dùng nền trống khi không có Internet.
+
+Để dùng tất cả các chế độ nền, mở PowerShell trong thư mục Web_demo và chạy:
+
+    python -m http.server 8000 --bind 127.0.0.1
+
+Sau đó mở http://127.0.0.1:8000/ trong trình duyệt. Nền đường phố OpenStreetMap
+và nền vệ tinh Esri World Imagery cần kết nối Internet. Khi mở index.html trực
+tiếp từ ổ đĩa, tùy chọn nền đường phố sẽ bị tắt vì máy chủ tile OpenStreetMap
+yêu cầu trình duyệt gửi thông tin trang giới thiệu (HTTP Referer).
+
+Mở bảng Lớp bản đồ để bật/tắt lớp, xem Chú giải và đổi nền. Bấm vào một cụm
+điểm dân cư để phóng to hoặc tách các điểm ở mức zoom cao nhất. Bấm vào một
+đối tượng để xem thuộc tính. Về toàn vùng đưa bản đồ về khung nhìn bao quát
+khu vực dữ liệu. Tọa độ hiển thị theo thứ tự kinh độ, vĩ độ (WGS 84).
+
+Khi đăng lên máy chủ web, giữ nguyên cấu trúc và tải lên toàn bộ thư mục.
