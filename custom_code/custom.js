@@ -45,7 +45,32 @@
             ]
         }
     ];
+    const settlementTypeNames = {
+        city: 'Thành phố', hamlet: 'Thôn / xóm', neighbourhood: 'Khu dân cư',
+        quarter: 'Khu phố', suburb: 'Vùng ven', town: 'Thị trấn', village: 'Làng'
+    };
+    const settlementFeatures = [];
+    layer_Diem_dan_cu_SpatialJoin_5.eachLayer((feature) => settlementFeatures.push(feature));
+    const searchTargets = settlementFeatures.map((feature) => ({
+        feature,
+        kind: 'settlement',
+        name: feature.feature.properties.name || 'Điểm dân cư',
+        place: feature.feature.properties.place,
+        searchText: [feature.feature.properties.name, feature.feature.properties.hc_name].filter(Boolean).join(' ')
+    }));
+    layer_Ranh_gioi_hanh_chinh_0.eachLayer((feature) => {
+        const name = feature.feature.properties.name;
+        if (name) searchTargets.push({ feature, kind: 'boundary', name, searchText: name });
+    });
+    const adminUnits = [...new Set(settlementFeatures
+        .map((feature) => feature.feature.properties.hc_name)
+        .filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
 
+    function normalizeSearch(value) {
+        return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
+    }
+
+    let labelFrame;
     const osmCredit = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
     const baseMaps = {
         none: null,
@@ -109,6 +134,18 @@
         panel.innerHTML = `
             <summary>Lớp bản đồ</summary>
             <div class="map-panel-content">
+                <section class="place-tools" aria-label="Tìm kiếm và lọc điểm dân cư">
+                    <label for="place-search">Tìm kiếm địa danh</label>
+                    <input id="place-search" type="search" autocomplete="off" placeholder="Nhập tên địa danh">
+                    <div class="place-search-results" role="listbox" aria-label="Kết quả tìm kiếm" hidden></div>
+                    <div class="place-filters">
+                        <label>Đơn vị hành chính<select class="admin-filter"><option value="">Tất cả đơn vị</option></select></label>
+                        <label>Loại điểm<select class="type-filter"><option value="">Tất cả loại</option>
+                            ${Object.entries(settlementTypeNames).map(([type, name]) => `<option value="${type}">${name}</option>`).join('')}
+                        </select></label>
+                    </div>
+                    <p class="settlement-count" role="status" aria-live="polite"></p>
+                </section>
                 <fieldset class="layer-options">
                     <legend class="visually-hidden">Lớp dữ liệu</legend>
                     ${layers.map(({ id, name, image }) => `
@@ -134,6 +171,90 @@
 
         L.DomEvent.disableClickPropagation(panel);
         L.DomEvent.disableScrollPropagation(panel);
+        const searchInput = panel.querySelector('#place-search');
+        const results = panel.querySelector('.place-search-results');
+        const adminFilter = panel.querySelector('.admin-filter');
+        const typeFilter = panel.querySelector('.type-filter');
+        const count = panel.querySelector('.settlement-count');
+        adminUnits.forEach((unit) => adminFilter.add(new Option(unit, unit)));
+
+        function updateSettlementFilter() {
+            const selectedAdmin = adminFilter.value;
+            const selectedType = typeFilter.value;
+            const visibleFeatures = settlementFeatures.filter((feature) => {
+                const properties = feature.feature.properties;
+                return (!selectedAdmin || properties.hc_name === selectedAdmin)
+                    && (!selectedType || properties.place === selectedType);
+            });
+            markers.clearLayers();
+            markers.addLayers(visibleFeatures);
+            count.textContent = `${visibleFeatures.length} / ${settlementFeatures.length} điểm dân cư`;
+            scheduleLabels();
+        }
+
+        function focusSearchTarget(target) {
+            results.hidden = true;
+            if (target.kind === 'settlement') {
+                adminFilter.value = '';
+                typeFilter.value = '';
+                updateSettlementFilter();
+                if (!map.hasLayer(markers)) markers.addTo(map);
+                markers.zoomToShowLayer(target.feature, () => {
+                    const targetZoom = Math.max(map.getZoom(), settlementZooms[target.place] ?? 16);
+                    map.setView(target.feature.getLatLng(), Math.min(targetZoom, 20));
+                    target.feature.openPopup();
+                });
+                return;
+            }
+            if (!map.hasLayer(layer_Ranh_gioi_hanh_chinh_0)) layer_Ranh_gioi_hanh_chinh_0.addTo(map);
+            map.fitBounds(target.feature.getBounds(), { maxZoom: 14, animate: false });
+            target.feature.openPopup(target.feature.getBounds().getCenter());
+        }
+
+        function renderSearchResults() {
+            const query = normalizeSearch(searchInput.value);
+            results.replaceChildren();
+            if (!query) {
+                results.hidden = true;
+                return;
+            }
+            const matches = searchTargets
+                .filter((target) => normalizeSearch(target.searchText).includes(query))
+                .sort((a, b) => {
+                    const aStarts = normalizeSearch(a.name).startsWith(query);
+                    const bStarts = normalizeSearch(b.name).startsWith(query);
+                    return Number(bStarts) - Number(aStarts) || a.name.localeCompare(b.name, 'vi');
+                })
+                .slice(0, 8);
+            results.hidden = false;
+            if (!matches.length) {
+                const empty = document.createElement('p');
+                empty.className = 'search-empty';
+                empty.textContent = 'Không tìm thấy địa danh phù hợp';
+                results.append(empty);
+                return;
+            }
+            matches.forEach((target) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.setAttribute('role', 'option');
+                const typeName = target.kind === 'settlement'
+                    ? settlementTypeNames[target.place] || 'Điểm dân cư'
+                    : 'Đơn vị hành chính';
+                button.textContent = `${target.name} · ${typeName}`;
+                button.addEventListener('click', () => focusSearchTarget(target));
+                results.append(button);
+            });
+        }
+
+        searchInput.addEventListener('input', renderSearchResults);
+        searchInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') results.hidden = true;
+        });
+        adminFilter.addEventListener('change', updateSettlementFilter);
+        typeFilter.addEventListener('change', updateSettlementFilter);
+        updateSettlementFilter();
+
         const inputs = panel.querySelectorAll('.layer-options input');
         layers.forEach(({ layer }, index) => {
             const input = inputs[index];
@@ -219,7 +340,6 @@
     });
     labels.sort((a, b) => b.priority - a.priority);
 
-    let labelFrame;
     function hideLabels() {
         mapElement.classList.add('map-labels-moving');
     }

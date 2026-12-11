@@ -17,4 +17,10 @@ Mở bảng Lớp bản đồ để bật/tắt lớp, xem Chú giải và đổ
 đối tượng để xem thuộc tính. Về toàn vùng đưa bản đồ về khung nhìn bao quát
 khu vực dữ liệu. Tọa độ hiển thị theo thứ tự kinh độ, vĩ độ (WGS 84).
 
+Trong bảng Lớp bản đồ, nhập tên có dấu hoặc không dấu để tìm điểm dân cư và
+đơn vị hành chính; chọn kết quả để phóng bản đồ đến đối tượng và xem thông tin.
+Tìm kiếm dùng dữ liệu đi kèm nên vẫn hoạt động khi ngoại tuyến. Có thể lọc
+điểm dân cư theo đơn vị hành chính và loại địa điểm; số lượng kết quả cập nhật
+theo bộ lọc.
+
 Khi đăng lên máy chủ web, giữ nguyên cấu trúc và tải lên toàn bộ thư mục.
