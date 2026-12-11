@@ -3,7 +3,7 @@
 Mở index.html để xem sáu lớp dữ liệu xuất từ QGIS. Dữ liệu và thư viện bản đồ
 được lưu trong thư mục này nên có thể dùng nền trống khi không có Internet.
 
-Để dùng tất cả các chế độ nền, mở PowerShell trong thư mục Web_demo và chạy:
+Để dùng tất cả các chế độ nền, mở PowerShell trong thư mục dự án và chạy:
 
     python -m http.server 8000 --bind 127.0.0.1
 
@@ -22,5 +22,12 @@ Trong bảng Lớp bản đồ, nhập tên có dấu hoặc không dấu để 
 Tìm kiếm dùng dữ liệu đi kèm nên vẫn hoạt động khi ngoại tuyến. Có thể lọc
 điểm dân cư theo đơn vị hành chính và loại địa điểm; số lượng kết quả cập nhật
 theo bộ lọc.
+
+Bấm vào một đơn vị hành chính trên bản đồ (hoặc chọn từ ô tìm kiếm) để xem
+thống kê tổng số điểm dân cư và phân loại theo từng loại địa điểm, kèm nút lọc
+nhanh các điểm thuộc khu vực đó. Dùng hai nút Đo khoảng cách và Đo diện tích ở
+góc trên bên trái để chấm nhiều điểm đo độ dài (m/km) hoặc khoanh vùng tính
+diện tích (ha, km²) và chu vi; hỗ trợ hoàn tác, nhấp đúp hoặc bấm điểm đầu để
+kết thúc và hoạt động hoàn toàn ngoại tuyến.
 
 Khi đăng lên máy chủ web, giữ nguyên cấu trúc và tải lên toàn bộ thư mục.

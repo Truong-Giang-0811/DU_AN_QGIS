@@ -70,7 +70,9 @@ body {
 
 #map .map-panel,
 #map .map-reset,
-#map .leaflet-control-zoom {
+#map .leaflet-control-zoom,
+#map .measure-buttons,
+#map .measure-card {
     border: 1px solid var(--map-line) !important;
     border-radius: 9px;
     background: var(--map-surface);
@@ -496,6 +498,380 @@ body {
     font-style: italic;
 }
 
+.boundary-stats {
+    display: grid;
+    gap: 8px;
+    min-width: 225px;
+    max-width: 270px;
+    color: var(--map-ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.boundary-stats-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+}
+
+.boundary-stats-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.boundary-stats-level {
+    padding: 2px 7px;
+    border: 1px solid var(--map-line);
+    border-radius: 999px;
+    background: #f3f6f2;
+    color: var(--map-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+}
+
+.boundary-stats-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding: 7px 9px;
+    border: 1px solid var(--map-line);
+    border-radius: 7px;
+    background: #f2f7f3;
+}
+
+.boundary-stats-summary strong {
+    color: var(--map-accent);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.boundary-stats-share {
+    color: var(--map-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.boundary-stats-filtered {
+    margin: 0;
+    padding: 4px 8px;
+    border-left: 3px solid var(--map-accent);
+    border-radius: 3px;
+    background: #eef6f0;
+    color: var(--map-ink);
+    font-size: 11.5px;
+    font-weight: 500;
+}
+
+.boundary-stats-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.boundary-stats-item {
+    display: grid;
+    gap: 3px;
+}
+
+.boundary-stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.boundary-stats-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+}
+
+.boundary-stats-label img {
+    flex: 0 0 14px;
+    object-fit: contain;
+}
+
+.boundary-stats-value {
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.boundary-stats-bar {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e9efe9;
+}
+
+.boundary-stats-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+}
+
+.boundary-stats-note {
+    margin: 0;
+    color: var(--map-muted);
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.boundary-stats-action {
+    width: 100%;
+    min-height: 32px;
+    padding: 5px 10px;
+    border: 1px solid var(--map-accent);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--map-accent);
+    font: 600 12px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif;
+    cursor: pointer;
+}
+
+.boundary-stats-action:hover {
+    background: #eef5ef;
+}
+
+.boundary-stats-action.is-active {
+    background: var(--map-accent);
+    color: #fff;
+}
+
+.boundary-stats-action:focus-visible {
+    outline: 2px solid var(--map-accent);
+    outline-offset: 2px;
+}
+
+.map-measure {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.measure-buttons {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.measure-mode-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-bottom: 1px solid var(--map-line);
+    background: transparent;
+    color: var(--map-ink);
+    font: 600 12px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.measure-mode-btn:last-child {
+    border-bottom: 0;
+}
+
+.measure-mode-btn:hover {
+    background: #eef5ef;
+}
+
+.measure-mode-btn.is-selected {
+    background: #e5f2ea;
+    color: var(--map-accent);
+}
+
+.measure-mode-btn.is-active {
+    background: var(--map-accent);
+    color: #fff;
+}
+
+.measure-mode-btn:focus-visible,
+.measure-card-actions button:focus-visible {
+    outline: 2px solid var(--map-accent);
+    outline-offset: -2px;
+}
+
+.measure-btn-icon {
+    display: inline-grid;
+    width: 16px;
+    place-items: center;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.measure-card {
+    display: grid;
+    gap: 7px;
+    box-sizing: border-box;
+    width: 256px;
+    max-width: calc(100vw - 24px);
+    padding: 10px 12px;
+    color: var(--map-ink);
+    font-size: 12px;
+}
+
+.measure-card[hidden] {
+    display: none;
+}
+
+.measure-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.measure-card-title {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.measure-card-points {
+    padding: 1px 7px;
+    border: 1px solid var(--map-line);
+    border-radius: 999px;
+    background: #f3f6f2;
+    color: var(--map-muted);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.measure-card-hint {
+    margin: 0;
+    color: var(--map-muted);
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.measure-card-metrics {
+    display: grid;
+    gap: 2px;
+    padding: 7px 9px;
+    border: 1px solid var(--map-line);
+    border-radius: 6px;
+    background: #f2f7f3;
+}
+
+.measure-metric-primary {
+    color: var(--map-accent);
+    font-size: 13.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.measure-metric-sub {
+    color: var(--map-muted);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.measure-card-warning {
+    margin: 0;
+    padding: 5px 8px;
+    border: 1px solid #f59e0b66;
+    border-radius: 5px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.measure-card-warning[hidden] {
+    display: none;
+}
+
+.measure-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.measure-card-actions button {
+    flex: 1 1 auto;
+    min-height: 30px;
+    padding: 4px 8px;
+    border: 1px solid var(--map-line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--map-ink);
+    font: 600 11.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+    cursor: pointer;
+}
+
+.measure-card-actions button[hidden] {
+    display: none;
+}
+
+.measure-card-actions button:hover:not(:disabled) {
+    background: #eef5ef;
+}
+
+.measure-card-actions button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+.measure-card-actions .measure-finish-btn:not(:disabled),
+.measure-card-actions .measure-new-btn {
+    border-color: var(--map-accent);
+    background: var(--map-accent);
+    color: #fff;
+}
+
+.measure-card-actions .measure-finish-btn:hover:not(:disabled),
+.measure-card-actions .measure-new-btn:hover {
+    background: #125340;
+}
+
+#map.map-measuring,
+#map.map-measuring .leaflet-grab {
+    cursor: crosshair;
+}
+
+#map.map-measuring .leaflet-interactive,
+#map.map-measuring .leaflet-pane > svg path.leaflet-interactive,
+#map.map-measuring .leaflet-marker-icon.leaflet-interactive {
+    pointer-events: none !important;
+}
+
+#map.map-measuring .measure-pane .measure-vertex-first {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+}
+
+#map .leaflet-tooltip.measure-map-label {
+    padding: 3px 7px;
+    border: 1px solid var(--map-accent);
+    border-radius: 6px;
+    background: var(--map-surface);
+    color: var(--map-ink);
+    box-shadow: 0 2px 8px #17382c33;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+#map .leaflet-tooltip.measure-map-label::before {
+    display: none;
+}
+
 @media (max-width: 719px) {
     .app-header {
         padding: 8px 12px;
@@ -519,12 +895,27 @@ body {
         font-size: 24px;
     }
 
-    .map-reset-text {
+    .map-reset-text,
+    .measure-btn-text {
         position: absolute;
         width: 1px;
         height: 1px;
         overflow: hidden;
         clip-path: inset(50%);
+    }
+
+    .measure-mode-btn {
+        justify-content: center;
+        width: 34px;
+        padding: 0;
+    }
+
+    .measure-card {
+        width: min(244px, calc(100vw - 24px));
+    }
+
+    .measure-card-actions button {
+        min-height: 34px;
     }
 
     #map .leaflet-bottom.leaflet-left {
